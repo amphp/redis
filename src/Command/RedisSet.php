@@ -64,7 +64,7 @@ final class RedisSet
         return (bool) $this->client->execute('smove', $this->key, $destination, $member);
     }
 
-    public function popRandomMember(): string
+    public function popRandomMember(): ?string
     {
         return $this->client->execute('spop', $this->key);
     }
