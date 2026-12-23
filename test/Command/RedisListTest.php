@@ -54,6 +54,7 @@ class RedisListTest extends IntegrationTest
         $this->assertNull($this->redis->getList('nonexistent')->get(0));
         $this->assertNull($this->redis->getList('nonexistent')->popHeadBlocking(1));
         $this->assertNull($this->redis->getList('nonexistent')->popTailBlocking(1));
+        $this->assertNull($this->redis->getList('nonexistent')->popTailPushHead('nonexistent'));
         $this->assertNull($this->redis->getList('nonexistent')->popTailPushHeadBlocking('nonexistent', 1));
     }
 }

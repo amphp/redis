@@ -124,7 +124,7 @@ final class RedisList
     /**
      * @link https://redis.io/commands/rpoplpush
      */
-    public function popTailPushHead(string $destination): string
+    public function popTailPushHead(string $destination): ?string
     {
         return $this->client->execute('rpoplpush', $this->key, $destination);
     }

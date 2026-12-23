@@ -36,6 +36,7 @@ class RedisSetTest extends IntegrationTest
         $this->assertSame(2, $a->remove('a', 'b'));
         $this->assertSame(['c', 'd'], $this->sorted($a->getRandomMembers(2)));
         $this->assertContains($a->getRandomMember(), ['c', 'd']);
+        $this->assertNull($this->redis->getSet('nonexistent')->popRandomMember());
     }
 
     private function sorted(array $values): array

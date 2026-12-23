@@ -72,7 +72,7 @@ final class RedisClient
     /**
      * @link https://redis.io/commands/dump
      */
-    public function dump(string $key): string
+    public function dump(string $key): ?string
     {
         return $this->execute('dump', $key);
     }
@@ -138,7 +138,7 @@ final class RedisClient
     /**
      * @link https://redis.io/commands/object
      */
-    public function getObjectRefcount(string $key): int
+    public function getObjectRefcount(string $key): ?int
     {
         return $this->execute('object', 'refcount', $key);
     }
@@ -146,7 +146,7 @@ final class RedisClient
     /**
      * @link https://redis.io/commands/object
      */
-    public function getObjectEncoding(string $key): string
+    public function getObjectEncoding(string $key): ?string
     {
         return $this->execute('object', 'encoding', $key);
     }
@@ -154,7 +154,7 @@ final class RedisClient
     /**
      * @link https://redis.io/commands/object
      */
-    public function getObjectIdletime(string $key): int
+    public function getObjectIdletime(string $key): ?int
     {
         return $this->execute('object', 'idletime', $key);
     }
@@ -371,7 +371,7 @@ final class RedisClient
     /**
      * @link https://redis.io/commands/getset
      */
-    public function getAndSet(string $key, string $value): string
+    public function getAndSet(string $key, string $value): ?string
     {
         return $this->execute('getset', $key, $value);
     }
