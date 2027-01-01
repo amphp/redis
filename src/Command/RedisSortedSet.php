@@ -9,7 +9,6 @@ use Amp\Redis\Command\Boundary\ScoreBoundary;
 use Amp\Redis\Command\Option\RangeOptions;
 use Amp\Redis\Command\Option\SortOptions;
 use Amp\Redis\RedisClient;
-use function Amp\Redis\Internal\toMap;
 
 final class RedisSortedSet
 {
@@ -57,14 +56,14 @@ final class RedisSortedSet
     public function getRangeWithScores(int $start, int $end, ?RangeOptions $options = null): array
     {
         $options ??= new RangeOptions();
-        return \array_map(\floatval(...), toMap($this->client->execute(
+        return self::toScoreMap($this->client->execute(
             'zrange',
             $this->key,
             $start,
             $end,
             'WITHSCORES',
             ...$options->toQuery(),
-        )));
+        ));
     }
 
     /**
@@ -89,7 +88,7 @@ final class RedisSortedSet
     public function getRangeByScoreWithScores(ScoreBoundary $min, ScoreBoundary $max, ?RangeOptions $options = null): array
     {
         $options ??= new RangeOptions();
-        return \array_map(\floatval(...), toMap($this->client->execute(
+        return self::toScoreMap($this->client->execute(
             'zrange',
             $this->key,
             $min->toQuery(),
@@ -97,7 +96,7 @@ final class RedisSortedSet
             'BYSCORE',
             'WITHSCORES',
             ...$options->toQuery(),
-        )));
+        ));
     }
 
     public function getLexicographicRange(LexBoundary $start, LexBoundary $end, ?RangeOptions $options = null): array
@@ -275,5 +274,21 @@ final class RedisSortedSet
     public function sort(?SortOptions $options = null): array
     {
         return $this->client->execute('SORT', $this->key, ...($options ?? new SortOptions)->toQuery());
+    }
+
+    /** @return array<string, float> */
+    private static function toScoreMap(?array $values): array
+    {
+        if ($values === null) {
+            return [];
+        }
+
+        $scores = [];
+        $length = \count($values);
+        for ($i = 0; $i < $length; $i += 2) {
+            $scores[$values[$i]] = (float) $values[$i + 1];
+        }
+
+        return $scores;
     }
 }
