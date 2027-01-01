@@ -58,6 +58,21 @@ class RedisSortedSetTest extends IntegrationTest
         $this->assertSame(0, $set->getRank('bar'));
     }
 
+    public function testRangesWithFractionalScores(): void
+    {
+        $set = $this->redis->getSortedSet('scores');
+        $this->assertSame([], $set->getRangeWithScores(0, -1));
+
+        $set->add(['001' => -1.25, 'other' => 2.5]);
+        $expected = ['001' => -1.25, 'other' => 2.5];
+
+        $this->assertSame($expected, $set->getRangeWithScores(0, -1));
+        $this->assertSame($expected, $set->getRangeByScoreWithScores(
+            ScoreBoundary::negativeInfinity(),
+            ScoreBoundary::positiveInfinity(),
+        ));
+    }
+
     public function testRemove(): void
     {
         $this->redis->flushAll();
