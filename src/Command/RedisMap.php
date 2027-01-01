@@ -159,10 +159,10 @@ final class RedisMap
 
             [$cursor, $keys] = $this->client->execute('HSCAN', ...$query);
 
-            $count = \count($keys);
-            \assert($count % 2 === 0);
+            $length = \count($keys);
+            \assert($length % 2 === 0);
 
-            for ($i = 0; $i < $count; $i += 2) {
+            for ($i = 0; $i < $length; $i += 2) {
                 yield [$keys[$i], $keys[$i + 1]];
             }
         } while ($cursor !== '0');
