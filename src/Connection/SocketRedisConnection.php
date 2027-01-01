@@ -69,8 +69,12 @@ final class SocketRedisConnection implements RedisConnection
             throw new RedisConnectionException('Redis connection already closed');
         }
 
-        $payload = \implode("\r\n", \array_map(fn (string $arg) => '$' . \strlen($arg) . "\r\n" . $arg, $args));
-        $payload = '*' . \count($args) . "\r\n{$payload}\r\n";
+        $payload = $args ? '*' . \count($args) : "*0\r\n";
+        foreach ($args as $arg) {
+            $payload .= "\r\n$" . \strlen($arg) . "\r\n";
+            $payload .= $arg;
+        }
+        $payload .= "\r\n";
 
         try {
             $this->socket->write($payload);
