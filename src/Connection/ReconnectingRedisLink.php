@@ -105,6 +105,8 @@ final class ReconnectingRedisLink implements RedisLink
                             $connection->send($command, ...$parameters);
                         }
 
+                        unset($command, $parameters);
+
                         while ($response = $connection->receive()) {
                             [$deferred] = $queue->shift();
                             if ($queue->isEmpty()) {
@@ -112,6 +114,7 @@ final class ReconnectingRedisLink implements RedisLink
                             }
 
                             $deferred->complete($response);
+                            unset($deferred, $response);
                         }
                     } catch (RedisException) {
                         // Attempt to reconnect after failure.
