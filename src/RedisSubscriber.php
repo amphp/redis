@@ -21,10 +21,10 @@ final class RedisSubscriber
 
     private bool $running = false;
 
-    /** @var array<string, array<int, Queue>> */
+    /** @var array<array-key, array<int, Queue>> */
     private array $queues = [];
 
-    /** @var array<string, array<int, Queue>> */
+    /** @var array<array-key, array<int, Queue>> */
     private array $patternQueues = [];
 
     public function __construct(
@@ -107,11 +107,11 @@ final class RedisSubscriber
 
                     try {
                         foreach (\array_keys($queues) as $queue) {
-                            $connection->send('subscribe', $queue);
+                            $connection->send('subscribe', (string) $queue);
                         }
 
                         foreach (\array_keys($patternQueues) as $pattern) {
-                            $connection->send('psubscribe', $pattern);
+                            $connection->send('psubscribe', (string) $pattern);
                         }
 
                         while ($response = $connection->receive()?->unwrap()) {

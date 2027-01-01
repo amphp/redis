@@ -50,6 +50,24 @@ class PubSubTest extends IntegrationTest
         $this->assertEquals('bar', $promise->await());
     }
 
+    public function testNumericChannelAndPattern(): void
+    {
+        $channel = $this->subscriber->subscribe('123');
+        $pattern = $this->subscriber->subscribeToPattern('0');
+
+        $producer = EventLoop::repeat(0.05, function (): void {
+            $this->redis->publish('123', 'foo');
+            $this->redis->publish('0', 'bar');
+        });
+
+        try {
+            self::assertSame(['foo'], Pipeline::fromIterable($channel)->take(1)->toArray());
+            self::assertSame([['bar', '0']], Pipeline::fromIterable($pattern)->take(1)->toArray());
+        } finally {
+            EventLoop::cancel($producer);
+        }
+    }
+
     public function testDoubleCancel(): void
     {
         $subscription = $this->subscriber->subscribe('foo');
