@@ -140,7 +140,7 @@ final class RedisSubscriber
             } catch (\Throwable $exception) {
                 $exception = new RedisConnectionException($exception->getMessage(), 0, $exception);
 
-                $queueGroups = \array_merge($queues, $patternQueues);
+                $queueGroups = \array_merge(\array_values($queues), \array_values($patternQueues));
 
                 $queues = [];
                 $patternQueues = [];
