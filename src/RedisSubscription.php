@@ -5,6 +5,7 @@ namespace Amp\Redis;
 use Amp\ForbidCloning;
 use Amp\ForbidSerialization;
 use Amp\Pipeline\ConcurrentIterator;
+use Amp\Pipeline\DisposedException;
 use Revolt\EventLoop;
 
 /**
@@ -39,7 +40,13 @@ final class RedisSubscription implements \IteratorAggregate
     #[\Override]
     public function getIterator(): \Traversable
     {
-        yield from $this->iterator;
+        try {
+            yield from $this->iterator;
+        } catch (DisposedException $exception) {
+            if ($this->unsubscribe !== null) {
+                throw $exception;
+            }
+        }
     }
 
     public function unsubscribe(): void
