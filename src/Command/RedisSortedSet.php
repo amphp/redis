@@ -136,7 +136,7 @@ final class RedisSortedSet
         $payload = [$this->key, \count($keys)];
         $weights = [];
 
-        if (\count(\array_filter(\array_keys($keys), 'is_string'))) {
+        if (!\array_is_list($keys) && \count(\array_filter(\array_keys($keys), 'is_string'))) {
             foreach ($keys as $key => $weight) {
                 $payload[] = $key;
                 $weights[] = $weight;
@@ -242,7 +242,7 @@ final class RedisSortedSet
         $payload = [$this->key, \count($keys)];
         $weights = [];
 
-        if (\count(\array_filter(\array_keys($keys), 'is_string'))) {
+        if (!\array_is_list($keys) && \count(\array_filter(\array_keys($keys), 'is_string'))) {
             foreach ($keys as $key => $weight) {
                 $payload[] = $key;
                 $weights[] = $weight;

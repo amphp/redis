@@ -73,6 +73,24 @@ class RedisSortedSetTest extends IntegrationTest
         $this->assertSame(['foo', 'bar'], $set->getRangeByScore(ScoreBoundary::negativeInfinity(), ScoreBoundary::positiveInfinity()));
     }
 
+    public function testStoreWithListsAndWeights(): void
+    {
+        $this->redis->getSortedSet('first')->add(['member' => 1]);
+        $this->redis->getSortedSet('second')->add(['member' => 2]);
+        $set = $this->redis->getSortedSet('result');
+
+        foreach (['storeUnion', 'storeIntersection'] as $method) {
+            $set->$method(['first', 'second']);
+            $this->assertSame(3.0, $set->getScore('member'));
+
+            $set->$method([2 => 'first', 5 => 'second']);
+            $this->assertSame(3.0, $set->getScore('member'));
+
+            $set->$method(['first' => '2', 'second' => '3']);
+            $this->assertSame(8.0, $set->getScore('member'));
+        }
+    }
+
     public function testLexSet(): void
     {
         $this->redis->flushAll();
